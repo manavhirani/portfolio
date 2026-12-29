@@ -1,5 +1,7 @@
-import type { CSSProperties } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = { title: "Blog" };
 
 export const dynamic = "force-dynamic";
 
@@ -43,48 +45,26 @@ export default async function Blog() {
   const posts = await fetchBlogPosts();
 
   return (
-    <main className="container narrow page">
-      <h1 className="page-title load">
-        The <em>Blog</em>
-      </h1>
-      <p className="post-meta load" style={{ "--d": "0.15s" } as CSSProperties}>
+    <>
+      <h1>Blog</h1>
+      <p>
         Notes and essays, published from{" "}
-        <a
-          href="https://github.com/manavhirani/blog"
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a href="https://github.com/manavhirani/blog" target="_blank" rel="noreferrer">
           github.com/manavhirani/blog
         </a>
+        .
       </p>
-
       {posts.length === 0 ? (
-        <p className="panel empty">No posts yet. Check back soon.</p>
+        <p>No posts loaded. Try again in a few minutes.</p>
       ) : (
-        <ol className="post-list">
-          {posts.map((post, i) => (
-            <li
-              key={post.id}
-              data-reveal
-              style={{ "--d": `${Math.min(i, 8) * 0.05}s` } as CSSProperties}
-            >
-              <Link
-                className="panel glow"
-                href={`/blog/${encodeURIComponent(post.title)}`}
-              >
-                <span className="post-title">{post.title}</span>
-                <span className="arrow" aria-hidden="true">
-                  →
-                </span>
-              </Link>
+        <ul className="post-list">
+          {posts.map((post) => (
+            <li key={post.id}>
+              <Link href={`/blog/${encodeURIComponent(post.title)}`}>{post.title}</Link>
             </li>
           ))}
-        </ol>
+        </ul>
       )}
-
-      <Link className="back" href="/">
-        ← Home
-      </Link>
-    </main>
+    </>
   );
 }

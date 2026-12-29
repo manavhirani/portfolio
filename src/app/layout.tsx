@@ -1,85 +1,36 @@
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Instrument_Serif, Newsreader } from "next/font/google";
+import { Anton, Geist_Mono, Patrick_Hand, Schibsted_Grotesk, VT323 } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { NavBar } from "@/components/navbar";
-import { Effects } from "@/components/effects";
-import { links } from "@/lib/timeline";
 
-const display = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-display",
-});
-const serif = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  axes: ["opsz"],
-  variable: "--font-serif",
-});
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
+const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-sans" });
+// The fonts below appear only after the desktop opens, so do not preload them.
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", preload: false });
+const hand = Patrick_Hand({ subsets: ["latin"], weight: "400", variable: "--font-hand", preload: false });
+const pixel = VT323({ subsets: ["latin"], weight: "400", variable: "--font-pixel", preload: false });
+const heavy = Anton({ subsets: ["latin"], weight: "400", variable: "--font-heavy", preload: false });
+
+const description =
+  "Software Architect at Sandisk. Multi-agent systems, applied NLP/ML, and a website that was minimal.";
 
 export const metadata: Metadata = {
-  title: "Manav Hirani",
-  description:
-    "Software Architect · Multi-agent systems, applied NLP/ML, production infrastructure",
+  metadataBase: new URL("https://manavhirani.vercel.app"),
+  title: { default: "Manav Hirani", template: "%s · Manav Hirani" },
+  description,
+  openGraph: { title: "Manav Hirani", description, type: "website" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0c0b0a",
-  colorScheme: "dark",
+  themeColor: "#ffffff",
+  colorScheme: "light",
 };
 
-// Runs before paint so reveal targets start hidden only when JS is available.
-const jsFlag = `document.documentElement.classList.add("js")`;
-
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${display.variable} ${serif.variable} ${mono.variable}`}
-      suppressHydrationWarning
-    >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: jsFlag }} />
-      </head>
+    <html lang="en" className={[sans, mono, hand, pixel, heavy].map((f) => f.variable).join(" ")}>
       <body>
-        <div className="backdrop" aria-hidden="true">
-          <div className="gradient" />
-          <div className="grid" />
-          <div className="spotlight" />
-        </div>
-        <div className="grain" aria-hidden="true" />
-        <div className="progress" aria-hidden="true" />
-        <NavBar />
         {children}
-        <footer className="container footer">
-          <span>© {new Date().getFullYear()} Manav Hirani</span>
-          <span className="footer-links">
-            <a href={links.github} target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-            <a href={links.linkedin} target="_blank" rel="noreferrer">
-              LinkedIn
-            </a>
-            <a href={links.x} target="_blank" rel="noreferrer">
-              X
-            </a>
-            <a href={links.scholar} target="_blank" rel="noreferrer">
-              Scholar
-            </a>
-            <a href={links.portfolio} target="_blank" rel="noreferrer">
-              Source
-            </a>
-          </span>
-        </footer>
-        <Effects />
         <Analytics />
         <SpeedInsights />
       </body>
