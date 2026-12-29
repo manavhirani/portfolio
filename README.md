@@ -9,9 +9,9 @@ Source: https://github.com/manavhirani/portfolio
 
 The site has three stages:
 
-1. A white page with a name and one checkbox: "Keep this website minimal". Clear it (or scroll) to continue.
-2. A locked isometric city (Three.js with custom shaders). Visitors tune three controls until each tower touches its red frame. There are three rounds. "Skip the puzzle" appears after 20 seconds.
-3. A full desktop. Windows open in separate places and do not cover each other at the start.
+1. A white page with a name and one checkbox: "leave it like this". Clear it (or scroll) to continue.
+2. A guessing game from Claude Shannon's 1951 paper on the entropy of English. Visitors guess a sentence one letter at a time, then compare their counts with the person in the paper. "just let me in" skips it.
+3. A desktop with four windows: me, made, worth rereading, memes.
 
 `/#mess` opens the desktop directly.
 
@@ -21,9 +21,14 @@ The site has three stages:
 - `src/lib/x-posts.ts`: posts from X (the `id` is the number at the end of the post URL)
 - `src/lib/memes.ts`: meme captions (templates are in `public/memes`)
 - `src/components/apps.tsx`: window contents
-- `src/components/landing.tsx`: puzzle rules, tolerance, and skip time
-- `src/components/landing-scene.ts`: Three.js scene and shaders
-- `src/components/desktop.tsx`: window positions, taskbar, agents, popups
+- `src/lib/guess.ts`: the sentence, the 1951 counts, and the verdicts
+- `src/components/guess.tsx`: the game
+- `src/components/desktop.tsx`: the first page, window positions, taskbar
+
+## Voice
+
+Lowercase, short, concrete. State the thing, then stop. No buzzwords, no job title, no praise for the site itself.
+Each post and meme must earn its place: to add one, first ask which one it replaces.
 
 ## Develop
 

@@ -1,12 +1,12 @@
 /** Facts and links shown on the site. No job titles or duties here on purpose. */
 export const profile = {
   name: "Manav Hirani",
-  line: "Computer scientist, currently at Sandisk.",
+  line: "computer scientist, currently at sandisk. i build things to see if they work.",
 };
 
 export const schools = [
-  { name: "Syracuse University", degree: "M.S. Computer Science", dates: "2022 - 2023", href: "https://engineering.syracuse.edu" },
-  { name: "NMIMS University", degree: "B.Tech. Computer Science", dates: "2017 - 2021", href: "https://www.nmims.edu" },
+  { name: "syracuse", degree: "m.s. computer science", year: 2023 },
+  { name: "nmims", degree: "b.tech. computer science", year: 2021 },
 ];
 
 export const work = {

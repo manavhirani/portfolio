@@ -6,9 +6,9 @@ export default function BlogLayout({ children }: Readonly<{ children: React.Reac
     <main className="blog">
       <Wallpaper />
       <nav className="blog-nav" aria-label="Site">
-        <Link href="/">Minimal home</Link>
-        <Link href="/#mess">Not minimal home</Link>
-        <Link href="/blog">Blog</Link>
+        <Link href="/">manav hirani</Link>
+        <Link href="/#mess">everything else</Link>
+        <Link href="/blog">writing</Link>
       </nav>
       <div className="paper">{children}</div>
     </main>

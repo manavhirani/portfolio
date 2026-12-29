@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Blog" };
+export const metadata: Metadata = { title: "writing" };
 
 export const dynamic = "force-dynamic";
 
@@ -46,16 +46,16 @@ export default async function Blog() {
 
   return (
     <>
-      <h1>Blog</h1>
+      <h1>writing</h1>
       <p>
-        Notes and essays, published from{" "}
+        i write to check that i understood it. the drafts live on{" "}
         <a href="https://github.com/manavhirani/blog" target="_blank" rel="noreferrer">
-          github.com/manavhirani/blog
+          github
         </a>
         .
       </p>
       {posts.length === 0 ? (
-        <p>No posts loaded. Try again in a few minutes.</p>
+        <p>github isn&apos;t answering. give it a few minutes.</p>
       ) : (
         <ul className="post-list">
           {posts.map((post) => (

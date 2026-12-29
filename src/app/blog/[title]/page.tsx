@@ -31,19 +31,19 @@ export default async function BlogPost(props: {
     <>
       <h1>{post.title}</h1>
       <p>
-        By Manav Hirani. Source on{" "}
+        manav hirani. source on{" "}
         <a
           href={`https://github.com/manavhirani/blog/blob/main/articles/${encodeURIComponent(post.title)}.md`}
           target="_blank"
           rel="noreferrer"
         >
-          GitHub
+          github
         </a>
         .
       </p>
       <article className="prose">{mdx}</article>
       <p>
-        <Link href="/blog">All posts</Link>
+        <Link href="/blog">everything i wrote</Link>
       </p>
     </>
   );
