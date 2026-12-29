@@ -86,7 +86,7 @@ a { color: inherit; text-underline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .guess { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding: 4svh 3.2vw 3svh; overflow: auto; background: #fff; animation: rise 0.6s ease-out; }
 .guess:focus { outline: none; }
-.how { align-self: flex-end; width: min(300px, 80%); line-height: 1.65; }
+.how { position: absolute; top: 5svh; right: 3.2vw; width: 300px; line-height: 1.65; }
 
 .sentence { font: 400 min(10.5vw, 12.5svh)/1 var(--font-display), Didot, serif; letter-spacing: -0.03em; }
 .row { display: flex; align-items: flex-start; min-height: calc(1em + 30px); white-space: pre; }
@@ -121,7 +121,7 @@ a { color: inherit; text-underline-offset: 2px; }
 
 @media (max-width: 640px) {
   .guess { padding: 20px; }
-  .how { width: 82%; font-size: 14px; }
+  .how { position: static; align-self: flex-end; width: 82%; font-size: 14px; }
   .sentence, .guess[data-done="true"] .sentence { font-size: 14.5vw; }
   .row:nth-of-type(2) { padding-left: 10vw; }
   .row:nth-of-type(4) { padding-left: 0; }
