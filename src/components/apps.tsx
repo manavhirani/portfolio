@@ -1,37 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
-import { MemeArt, memes } from "@/components/memes";
-import { links, stack, timeline, type TimelineItem } from "@/lib/timeline";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { memes, type Meme } from "@/lib/memes";
+import { links, profile, schools, work } from "@/lib/profile";
 import { xPosts, xUrl, type XPost } from "@/lib/x-posts";
 
-const item = (id: string) => timeline.find((t) => t.id === id) as TimelineItem;
-
-function Ext({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
+function Ext({ href, children, className, label }: { href: string; children: ReactNode; className?: string; label?: string }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className={className}>
+    <a href={href} target="_blank" rel="noreferrer" className={className} aria-label={label}>
       {children}
     </a>
   );
 }
 
-/* ---------- Terminal: current job ---------- */
+/* ---------- Terminal: about ---------- */
 
 export function Terminal() {
-  const job = item("sandisk");
   return (
     <div className="term">
-      <p><b>~ $</b> manav --current-job</p>
-      <h2>{job.title}</h2>
-      <p>{job.org}<br />{job.dates}</p>
-      <p>{job.summary}</p>
-      <p><b>~ $</b> tail duties.log</p>
-      <ul>
-        {job.bullets?.map((b, i) => (
-          <li key={b}><i>[agent-{i + 1}]</i> {b}</li>
-        ))}
-      </ul>
-      <p><b>~ $</b> <span className="caret" aria-hidden="true" /></p>
+      <p><b>~ $</b> whoami</p>
+      <h2>{profile.name}</h2>
+      <p>{profile.line}</p>
+      <p><b>~ $</b> cat love.txt</p>
+      <p>I love to build things. I like the moment when an idea stops being a sketch and starts to work.</p>
+      <p>I love intelligent systems most: software that can plan, learn, use tools, and sometimes surprise the person who made it.</p>
+      <p>Big or small, serious or silly, I want to build it. This website is one of the silly ones.</p>
+      <p><b>~ $</b> build --something-new <span className="caret" aria-hidden="true" /></p>
     </div>
   );
 }
@@ -70,6 +64,13 @@ function loadWidgets() {
   return widgets;
 }
 
+const count = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
+const intent = (action: string, key: string, p: XPost) => `https://x.com/intent/${action}?${key}=${p.id}`;
+
+const Icon = ({ d }: { d: string }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>
+);
+
 function Post({ post }: { post: XPost }) {
   const slot = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<"card" | "loading" | "live" | "failed">("card");
@@ -97,16 +98,26 @@ function Post({ post }: { post: XPost }) {
             {post.name[0].toUpperCase()}
           </span>
           <div>
-            <p className="who"><strong>{post.name}</strong> @{post.handle}</p>
-            <blockquote cite={xUrl(post)}>{post.text}</blockquote>
+            <p className="who"><strong>{post.name}</strong> @{post.handle} · {post.date}</p>
+            <blockquote cite={xUrl(post)}>
+              <Ext href={xUrl(post)} className="cover">{post.text}</Ext>
+            </blockquote>
             <p className="post-foot">
-              <span>{post.date}</span>
-              <Ext href={xUrl(post)}>Open on X</Ext>
+              <Ext href={intent("tweet", "in_reply_to", post)} label={`Reply to ${post.name} on X`}>
+                <Icon d="M3 11a8 7 0 1 1 5 6.6L4 20l.8-3.8A7 7 0 0 1 3 11Z" />
+              </Ext>
+              <Ext href={intent("retweet", "tweet_id", post)} label={`Repost ${post.name} on X`}>
+                <Icon d="M5 9V17H15M2 11L5 8 8 11M19 15V7H9M16 13L19 16 22 13" />
+              </Ext>
+              <Ext href={intent("like", "tweet_id", post)} label={`Like this post on X. ${count.format(post.likes)} likes`}>
+                <Icon d="M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 20Z" />
+                {count.format(post.likes)}
+              </Ext>
               <button type="button" onClick={goLive} disabled={state === "loading"}>
                 {state === "loading" ? "Loading…" : "Show live"}
               </button>
             </p>
-            {state === "failed" && <p role="status">X did not send this post. Use “Open on X”.</p>}
+            {state === "failed" && <p role="status">X did not send this post. Select the text to open it on X.</p>}
           </div>
         </>
       )}
@@ -116,18 +127,45 @@ function Post({ post }: { post: XPost }) {
 }
 
 export function Feed() {
+  const [tab, setTab] = useState<"top" | "ai">("top");
+  const ai = ["karpathy", "sama", "tobi", "ilyasut", "AuthorJMac", "iamdevloper"];
+  const list = tab === "top" ? xPosts : xPosts.filter((p) => ai.includes(p.handle));
   return (
     <div className="feed">
-      <h2>For you <small>(chosen by hand)</small></h2>
-      {xPosts.map((p) => <Post key={p.id} post={p} />)}
-      <p className="feed-end">
-        You reached the end of a feed. <Ext href={links.x}>Follow @manavhirani</Ext>
-      </p>
+      <div className="feed-tabs">
+        <button type="button" aria-pressed={tab === "top"} onClick={() => setTab("top")}><span>Top posts</span></button>
+        <button type="button" aria-pressed={tab === "ai"} onClick={() => setTab("ai")}><span>AI and code</span></button>
+      </div>
+      <Ext href={links.x} className="compose">
+        <span className="avatar" style={{ background: "#1a62d6" }} aria-hidden="true">M</span>
+        <span>What is happening?!</span>
+        <b>Follow me</b>
+      </Ext>
+      {list.map((p) => <Post key={p.id} post={p} />)}
+      <p className="feed-end">You reached the end of a feed. That never happens on the real one.</p>
     </div>
   );
 }
 
 /* ---------- Memes ---------- */
+
+function MemePicture({ meme }: { meme: Meme }) {
+  return (
+    <div className="meme" style={{ aspectRatio: `${meme.w} / ${meme.h}`, "--ratio": meme.w / meme.h } as CSSProperties}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- small WebP files, already the correct size */}
+      <img src={`/memes/${meme.id}.webp`} alt={`${meme.name} meme`} width={meme.w} height={meme.h} loading="lazy" />
+      {meme.captions.map((c, i) => (
+        <p
+          key={i}
+          className={c.look}
+          style={{ left: `${c.box[0]}%`, top: `${c.box[1]}%`, width: `${c.box[2]}%`, height: `${c.box[3]}%`, "--size": c.size ?? 6 } as CSSProperties}
+        >
+          <span>{c.text}</span>
+        </p>
+      ))}
+    </div>
+  );
+}
 
 export function Memes() {
   const [at, setAt] = useState(0);
@@ -136,18 +174,19 @@ export function Memes() {
   return (
     <div className="memes">
       <figure>
-        <MemeArt meme={meme} />
+        <div className="stage"><MemePicture meme={meme} /></div>
         <figcaption>
           <button type="button" onClick={() => go(-1)}>Back</button>
-          <Ext href={`https://knowyourmeme.com/memes/${meme.id}`}>{meme.format}</Ext>
+          <Ext href={`https://knowyourmeme.com/memes/${meme.page}`}>{meme.name}</Ext>
           <button type="button" onClick={() => go(1)}>Next</button>
         </figcaption>
       </figure>
       <ul>
         {memes.map((m, i) => (
           <li key={m.id}>
-            <button type="button" aria-label={`Show meme: ${m.format}`} aria-pressed={i === at} onClick={() => setAt(i)}>
-              <MemeArt meme={m} />
+            <button type="button" aria-label={`Show meme: ${m.name}`} aria-pressed={i === at} onClick={() => setAt(i)}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- same file as the large picture */}
+              <img src={`/memes/${m.id}.webp`} alt="" width={64} height={48} loading="lazy" />
             </button>
           </li>
         ))}
@@ -156,10 +195,13 @@ export function Memes() {
   );
 }
 
-/* ---------- Save files: education and career path ---------- */
+/* ---------- Save files: education ---------- */
 
 export function Saves() {
-  const slots = ["sandisk", "syracuse", "nmims"].map(item);
+  const slots = [
+    { title: "Sandisk", sub: "Now playing", dates: "Current", note: "Autosave is on.", href: "https://www.sandisk.com", label: "Sandisk" },
+    ...schools.map((s) => ({ title: s.degree, sub: s.name, dates: s.dates, note: "This level is complete.", href: s.href, label: s.name })),
+  ];
   const [sel, setSel] = useState(0);
   const s = slots[sel];
   return (
@@ -167,19 +209,16 @@ export function Saves() {
       <h2>Load game</h2>
       <ol>
         {slots.map((x, i) => (
-          <li key={x.id}>
+          <li key={x.title}>
             <button type="button" aria-pressed={i === sel} onClick={() => setSel(i)}>
-              <span>Slot {slots.length - i}</span>
+              <span>{x.sub}</span>
               <strong>{x.title}</strong>
               <em>{x.dates}</em>
             </button>
           </li>
         ))}
       </ol>
-      <p aria-live="polite">
-        {s.org}. {sel === 0 ? "Autosave is on." : "This level is complete."}{" "}
-        {s.links && <Ext href={s.links[0].href}>{s.links[0].label}</Ext>}
-      </p>
+      <p aria-live="polite">{s.note} <Ext href={s.href}>{s.label}</Ext></p>
     </div>
   );
 }
@@ -188,12 +227,11 @@ export function Saves() {
 
 const places = [
   { name: "X", x: 74, y: 104, note: "The news breaks here. So do opinions about the news." },
-  { name: "Grok", x: 176, y: 58, note: "Grok turns the posts into structured stories." },
-  { name: "The map", x: 262, y: 118, note: "MapLibre puts each story in its real location, with the live posts attached." },
+  { name: "Grok", x: 176, y: 58, note: "Grok reads the posts and finds the stories." },
+  { name: "The map", x: 262, y: 118, note: "Each story goes to its real place on the map." },
 ];
 
 export function XMap() {
-  const p = item("x-map");
   const [at, setAt] = useState(0);
   return (
     <div className="xmap">
@@ -222,10 +260,10 @@ export function XMap() {
         ))}
       </div>
       <p className="map-note" aria-live="polite">{places[at].note}</p>
-      <h2>{p.title}</h2>
+      <h2>X-Map</h2>
       <p className="map-award">Honorable Mention, xAI Hackathon</p>
-      <p>{p.bullets?.[0]}</p>
-      <p><Ext href={p.links![0].href} className="pill">Get directions to GitHub</Ext></p>
+      <p>I built a live map of the news on X.</p>
+      <p><Ext href={work.xmap} className="pill">Get directions to GitHub</Ext></p>
     </div>
   );
 }
@@ -233,7 +271,6 @@ export function XMap() {
 /* ---------- Login form: SQL injection paper ---------- */
 
 export function Login() {
-  const p = item("publication");
   const [value, setValue] = useState("' OR 1=1 --");
   const [out, setOut] = useState<"" | "attack" | "ok">("");
   function submit(e: FormEvent) {
@@ -251,8 +288,8 @@ export function Login() {
         {!out && "We typed a user name for you. Log in to see what happens."}
       </p>
       <p>
-        This form uses one regex. The real paper uses a convolutional neural network: Falor, Hirani, et al., {p.org}, 2021.{" "}
-        <Ext href={p.links![0].href}>Read the paper</Ext>
+        This form is a joke. The research is real: I helped to teach a neural network to find this attack (Springer, 2021).{" "}
+        <Ext href={work.paper}>Read the paper</Ext>
       </p>
     </form>
   );
@@ -268,7 +305,6 @@ const attacks = {
 } as const;
 
 export function CanCombat() {
-  const p = item("can-combat");
   const [mode, setMode] = useState<keyof typeof attacks>("none");
   const a = attacks[mode];
   return (
@@ -286,7 +322,7 @@ export function CanCombat() {
           <text x="80" y="108" textAnchor="middle" fontSize="11" fill="#e8eaee">{a.light}</text>
         </svg>
         <div>
-          <h2>{p.title}</h2>
+          <h2>CAN Combat</h2>
           <p role="status">{a.msg}</p>
           <div className="attack-buttons">
             {(Object.keys(attacks) as (keyof typeof attacks)[]).map((k) => (
@@ -297,21 +333,7 @@ export function CanCombat() {
           </div>
         </div>
       </div>
-      <p>{p.bullets?.[0]} <Ext href={p.links![0].href}>See the code</Ext></p>
-    </div>
-  );
-}
-
-/* ---------- Ingredients label: stack ---------- */
-
-export function Label() {
-  return (
-    <div className="label">
-      <h2>Ingredients</h2>
-      <p>1 engineer per container</p>
-      <p><strong>Contains:</strong> {stack.join(", ")}.</p>
-      <p><strong>May contain traces of YAML.</strong></p>
-      <p>Store away from Friday deployments.</p>
+      <p>Cars have a network inside. I built a system that learns to find attacks on it. <Ext href={work.canCombat}>See the code</Ext></p>
     </div>
   );
 }
@@ -319,8 +341,8 @@ export function Label() {
 /* ---------- Messages: contact ---------- */
 
 const replies = [
-  { q: "Do you want a job?", a: "I like to talk about agent systems, ML platforms and hard infrastructure problems. Send me an email." },
-  { q: "Is this website OK?", a: "It was minimal. Then somebody cleared the checkbox." },
+  { q: "What do you like?", a: "Building things. Intelligent systems. Ideas that sound a bit too ambitious. Send me an email about yours." },
+  { q: "Is this website OK?", a: "It was minimal. Then somebody solved the puzzle." },
   { q: "Send your best meme", a: "They are all in the Memes window. I cannot choose. They are my children." },
 ];
 
