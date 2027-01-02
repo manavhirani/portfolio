@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { byChance, given, hidden, sum, symbols, then, verdict } from "@/lib/guess";
+import { note } from "@/lib/note";
 
 const say = (c: string) => (c === " " ? "space" : c);
 
@@ -14,13 +15,21 @@ export function Guess({ onDone, onBack }: { onDone: () => void; onBack: () => vo
   const [missed, setMissed] = useState<string[]>([]);
   const [heard, setHeard] = useState("");
   const root = useRef<HTMLElement>(null);
+  const began = useRef(0);
   const at = counts.length;
   const done = at === hidden.length;
 
   const guess = useCallback((c: string) => {
     if (done || missed.includes(c)) return;
+    if (!began.current) {
+      began.current = Date.now();
+      note("game_started");
+    }
     if (c === hidden[at]) {
-      setCounts([...counts, missed.length + 1]);
+      const all = [...counts, missed.length + 1];
+      setCounts(all);
+      if (all.length === hidden.length)
+        note("game_finished", { guesses: sum(all), first_try: all.filter((n) => n === 1).length, seconds: Math.round((Date.now() - began.current) / 1000) });
       setMissed([]);
       setHeard(`${say(c)}. yes.`);
     } else {
@@ -106,8 +115,8 @@ export function Guess({ onDone, onBack }: { onDone: () => void; onBack: () => vo
           </div>
           <p className="out">
             <span>{hidden.length - at} to go</span>
-            <button type="button" onClick={onDone}>just let me in</button>
-            <button type="button" onClick={onBack}>back</button>
+            <button type="button" onClick={() => { note("game_skipped", { letters: at }); onDone(); }}>just let me in</button>
+            <button type="button" onClick={() => { note("game_left", { letters: at }); onBack(); }}>back</button>
           </p>
         </div>
       )}
