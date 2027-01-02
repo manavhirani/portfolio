@@ -2,7 +2,6 @@
 
 import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { memes, type Meme } from "@/lib/memes";
-import { note } from "@/lib/note";
 import { work } from "@/lib/profile";
 import { xPosts, xUrl, type XPost } from "@/lib/x-posts";
 
@@ -63,7 +62,6 @@ function Post({ post }: { post: XPost }) {
     const el = slot.current;
     if (!el) return;
     setState("loading");
-    note("post_loaded", { post: `${post.handle}/${post.id}` });
     el.replaceChildren();
     try {
       const embed = async () => (await loadWidgets()).widgets.createTweet(post.id, el, { dnt: true, theme: "dark", conversation: "none" });
@@ -137,11 +135,7 @@ function MemePicture({ meme }: { meme: Meme }) {
 export function Memes() {
   const [at, setAt] = useState(0);
   const meme = memes[at];
-  const show = (i: number) => {
-    note("meme_viewed", { meme: memes[i].id });
-    setAt(i);
-  };
-  const go = (d: number) => show((at + d + memes.length) % memes.length);
+  const go = (d: number) => setAt((at + d + memes.length) % memes.length);
   return (
     <div className="memes">
       <figure>
@@ -155,7 +149,7 @@ export function Memes() {
       <ul>
         {memes.map((m, i) => (
           <li key={m.id}>
-            <button type="button" aria-label={`meme: ${m.name}`} aria-pressed={i === at} onClick={() => show(i)}>
+            <button type="button" aria-label={`meme: ${m.name}`} aria-pressed={i === at} onClick={() => setAt(i)}>
               {/* eslint-disable-next-line @next/next/no-img-element -- same file as the large picture */}
               <img src={`/memes/${m.id}.webp`} alt="" width={64} height={48} loading="lazy" />
             </button>
@@ -290,7 +284,7 @@ export function Made() {
   return (
     <div className="made">
       <div className="made-tabs">
-        {made.map((m, i) => <button key={m.id} type="button" aria-pressed={i === at} onClick={() => { note("project_viewed", { project: m.name }); setAt(i); }}>{m.name}</button>)}
+        {made.map((m, i) => <button key={m.id} type="button" aria-pressed={i === at} onClick={() => setAt(i)}>{m.name}</button>)}
       </div>
       <div className={`made-body made-${made[at].id}`}>{made[at].body}</div>
     </div>

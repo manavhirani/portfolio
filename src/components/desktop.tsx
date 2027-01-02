@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { Feed, Made, Memes } from "@/components/apps";
 import { Guess } from "@/components/guess";
-import { note } from "@/lib/note";
 import { links, profile, schools } from "@/lib/profile";
 import { Wallpaper } from "@/components/wallpaper";
 
@@ -112,9 +111,8 @@ export function Desktop() {
     }, 450);
   }, []);
 
-  const enterLanding = useCallback((how: "checkbox" | "scroll") => {
+  const enterLanding = useCallback(() => {
     clearTimeout(timer.current);
-    note("left_first_page", { how });
     setPhase("landing");
   }, []);
 
@@ -128,12 +126,12 @@ export function Desktop() {
   useEffect(() => {
     if (phase !== "calm") return;
     const onWheel = (e: WheelEvent) => {
-      if (e.deltaY > 8 && !e.ctrlKey) enterLanding("scroll");
+      if (e.deltaY > 8 && !e.ctrlKey) enterLanding();
     };
     let y0 = 0;
     const onStart = (e: TouchEvent) => { y0 = e.touches[0].clientY; };
     const onMove = (e: TouchEvent) => {
-      if (e.touches.length === 1 && y0 - e.touches[0].clientY > 40) enterLanding("scroll");
+      if (e.touches.length === 1 && y0 - e.touches[0].clientY > 40) enterLanding();
     };
     window.addEventListener("wheel", onWheel, { passive: true });
     window.addEventListener("touchstart", onStart, { passive: true });
@@ -149,7 +147,6 @@ export function Desktop() {
     setOrder((o) => (o[o.length - 1] === id ? o : [...o.filter((x) => x !== id), id]));
 
   function openApp(id: string) {
-    note("window_opened", { window: id });
     if (closed.includes(id) && isWide()) {
       const all = [...apps, intro];
       const taken = all
@@ -216,7 +213,7 @@ export function Desktop() {
       >
         <header className="bar" onPointerDown={(e) => drag(a.id, e)}>
           <span>{a.title}</span>
-          <button type="button" aria-label={`close ${a.title}`} onClick={() => { note("window_closed", { window: a.id }); setClosed((c) => [...c, a.id]); }}>
+          <button type="button" aria-label={`close ${a.title}`} onClick={() => setClosed((c) => [...c, a.id])}>
             <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" stroke="currentColor" strokeWidth="1.8" /></svg>
           </button>
         </header>
@@ -252,7 +249,7 @@ export function Desktop() {
               </p>
             </div>
             <label className="keep">
-              <input type="checkbox" checked={!isMess && phase !== "landing"} onChange={(e) => (e.target.checked ? calm() : enterLanding("checkbox"))} />
+              <input type="checkbox" checked={!isMess && phase !== "landing"} onChange={(e) => (e.target.checked ? calm() : enterLanding())} />
               leave it like this
             </label>
           </div>

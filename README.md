@@ -25,12 +25,6 @@ The site has three stages:
 - `src/components/guess.tsx`: the game
 - `src/components/desktop.tsx`: the first page, window positions, taskbar
 
-## Notes on use
-
-`src/lib/note.ts` lists everything the site records: pages, game starts, finishes and skips, windows, projects, memes, posts and links.
-`/api/note` passes them to PostHog when `POSTHOG_KEY` is set (`POSTHOG_HOST` for the EU). Without the key, nothing leaves the site.
-No cookies, no IP address, no typed text. Browsers that send Do Not Track or Global Privacy Control are not recorded.
-
 ## Voice
 
 Lowercase, short, concrete. State the thing, then stop. No buzzwords, no job title, no praise for the site itself.

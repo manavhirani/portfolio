@@ -3,7 +3,6 @@ import type { Metadata, Viewport } from "next";
 import { Anton, Bodoni_Moda, Geist_Mono, Schibsted_Grotesk } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import { Notes } from "@/components/notes";
 import { profile } from "@/lib/profile";
 
 const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-sans" });
@@ -31,7 +30,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={[sans, mono, heavy, display].map((f) => f.variable).join(" ")}>
       <body>
         {children}
-        <Notes />
         <Analytics />
         <SpeedInsights />
       </body>
